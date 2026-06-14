@@ -11,3 +11,16 @@ export interface ApiResponse<T> {
   data: T;
   message?: string;
 }
+
+export interface BatchItemResult {
+  id: string;
+  success: boolean;
+  message?: string;
+}
+
+export interface BatchOperationResult {
+  total: number;
+  successCount: number;
+  failureCount: number;
+  results: BatchItemResult[];
+}

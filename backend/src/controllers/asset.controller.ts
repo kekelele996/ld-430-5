@@ -16,14 +16,24 @@ export class AssetController {
     return ok(await this.assetService.findAll({ keyword, tag, status }));
   }
 
-  @Get(ASSET_ROUTES.detail)
-  async findOne(@Param('id') id: string) {
-    return ok(await this.assetService.findOne(id));
-  }
-
   @Post()
   async create(@Body() payload: Partial<Asset>) {
     return ok(await this.assetService.create(payload), '素材已创建');
+  }
+
+  @Post(ASSET_ROUTES.batchPublish)
+  async batchPublish(@Body() body: { ids: string[] }) {
+    return ok(await this.assetService.batchPublish(body.ids), '批量发布完成');
+  }
+
+  @Post(ASSET_ROUTES.batchArchive)
+  async batchArchive(@Body() body: { ids: string[] }) {
+    return ok(await this.assetService.batchArchive(body.ids), '批量归档完成');
+  }
+
+  @Get(ASSET_ROUTES.detail)
+  async findOne(@Param('id') id: string) {
+    return ok(await this.assetService.findOne(id));
   }
 
   @Patch(ASSET_ROUTES.detail)

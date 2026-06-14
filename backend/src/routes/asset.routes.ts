@@ -3,4 +3,6 @@ export const ASSET_ROUTES = {
   detail: ':id',
   publish: ':id/publish',
   archive: ':id/archive',
+  batchPublish: 'batch/publish',
+  batchArchive: 'batch/archive',
 };

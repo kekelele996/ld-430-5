@@ -20,6 +20,11 @@ export class CollectionController {
     return ok(await this.collectionService.create(payload), '收藏夹已创建');
   }
 
+  @Patch(COLLECTION_ROUTES.batchAddAssets)
+  async batchAddAssets(@Param('id') id: string, @Body() body: { assetIds: string[] }) {
+    return ok(await this.collectionService.batchAddAssets(id, body.assetIds), '批量加入收藏夹完成');
+  }
+
   @Patch(COLLECTION_ROUTES.addAsset)
   async addAsset(@Param('id') id: string, @Param('assetId') assetId: string) {
     return ok(await this.collectionService.addAsset(id, assetId), '素材已加入收藏夹');

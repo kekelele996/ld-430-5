@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Asset, type AssetDocument } from '../models/asset.schema';
 import { AssetStatus } from '../types/enums';
+import type { BatchOperationResult, BatchItemResult } from '../types/interfaces';
 import { validateFileFormat } from '../utils/fileValidator';
 import { thumbnailFromUrl } from '../utils/thumbnailGenerator';
 import { TagService } from './tag.service';
@@ -58,5 +59,51 @@ export class AssetService {
 
   incrementDownload(id: string) {
     return this.assetModel.findByIdAndUpdate(id, { $inc: { downloadCount: 1 } }, { new: true }).exec();
+  }
+
+  async batchPublish(ids: string[]): Promise<BatchOperationResult> {
+    const results: BatchItemResult[] = [];
+    for (const id of ids) {
+      try {
+        const asset = await this.assetModel.findByIdAndUpdate(id, { status: AssetStatus.Published }, { new: true }).exec();
+        if (!asset) {
+          results.push({ id, success: false, message: '素材不存在' });
+        } else {
+          results.push({ id, success: true, message: '发布成功' });
+        }
+      } catch (error) {
+        results.push({ id, success: false, message: error instanceof Error ? error.message : '发布失败' });
+      }
+    }
+    const successCount = results.filter(r => r.success).length;
+    return {
+      total: ids.length,
+      successCount,
+      failureCount: ids.length - successCount,
+      results,
+    };
+  }
+
+  async batchArchive(ids: string[]): Promise<BatchOperationResult> {
+    const results: BatchItemResult[] = [];
+    for (const id of ids) {
+      try {
+        const asset = await this.assetModel.findByIdAndUpdate(id, { status: AssetStatus.Archived }, { new: true }).exec();
+        if (!asset) {
+          results.push({ id, success: false, message: '素材不存在' });
+        } else {
+          results.push({ id, success: true, message: '归档成功' });
+        }
+      } catch (error) {
+        results.push({ id, success: false, message: error instanceof Error ? error.message : '归档失败' });
+      }
+    }
+    const successCount = results.filter(r => r.success).length;
+    return {
+      total: ids.length,
+      successCount,
+      failureCount: ids.length - successCount,
+      results,
+    };
   }
 }
